@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.20)
+project(XyzSnake LANGUAGES CXX)
+
+add_executable(XyzSnake WIN32 main.cpp game.cpp audio.cpp)
+target_compile_features(XyzSnake PRIVATE cxx_std_17)
+target_compile_definitions(XyzSnake PRIVATE UNICODE _UNICODE NOMINMAX)
+target_link_libraries(XyzSnake PRIVATE user32 gdi32 winmm)
+if(MSVC)
+    target_compile_options(XyzSnake PRIVATE /W4 /utf-8)
+endif()
