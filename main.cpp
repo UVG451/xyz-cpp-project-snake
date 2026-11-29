@@ -14,9 +14,19 @@ namespace {
 constexpr int windowWidth = 980;
 constexpr int windowHeight = 760;
 constexpr int boardSize = 620;
-constexpr int cellSize = boardSize / Game::rows;
 constexpr int boardLeft = 32;
 constexpr int boardTop = 86;
+
+// The logical board is 23 columns by 17 rows, while the visible board is a
+// fixed 620 by 620 rectangle.  Calculate pixel boundaries from the logical
+// coordinates so the last column and row end exactly at the frame edge.
+int boardX(int column) {
+    return boardLeft + column * boardSize / Game::columns;
+}
+
+int boardY(int row) {
+    return boardTop + row * boardSize / Game::rows;
+}
 
 enum class Screen { menu, difficulty, settings, scores, game, death };
 
@@ -133,21 +143,20 @@ void board(HDC dc, const App& app) {
     for (int y = 0; y < Game::rows; ++y) {
         for (int x = 0; x < Game::columns; ++x) {
             if ((x + y) % 2 == 0) {
-                fill(dc, boardLeft + x * cellSize, boardTop + y * cellSize,
-                    boardLeft + (x + 1) * cellSize, boardTop + (y + 1) * cellSize, RGB(21, 32, 41));
+                fill(dc, boardX(x), boardY(y), boardX(x + 1), boardY(y + 1), RGB(21, 32, 41));
             }
         }
     }
     if (const auto apple = app.game.apple()) {
-        fill(dc, boardLeft + apple->x * cellSize + 5, boardTop + apple->y * cellSize + 5,
-            boardLeft + (apple->x + 1) * cellSize - 5, boardTop + (apple->y + 1) * cellSize - 5, RGB(240, 95, 100));
+        fill(dc, boardX(apple->x) + 5, boardY(apple->y) + 5,
+            boardX(apple->x + 1) - 5, boardY(apple->y + 1) - 5, RGB(240, 95, 100));
     }
     const auto& snake = app.game.snake();
     for (std::size_t index = snake.size(); index-- > 0;) {
         const auto cell = snake[index];
         const auto color = index == 0 ? RGB(104, 236, 150) : RGB(55, 186, 119);
-        fill(dc, boardLeft + cell.x * cellSize + 3, boardTop + cell.y * cellSize + 3,
-            boardLeft + (cell.x + 1) * cellSize - 3, boardTop + (cell.y + 1) * cellSize - 3, color);
+        fill(dc, boardX(cell.x) + 3, boardY(cell.y) + 3,
+            boardX(cell.x + 1) - 3, boardY(cell.y + 1) - 3, color);
     }
 }
 
